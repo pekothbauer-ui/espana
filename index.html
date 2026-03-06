@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ByLKI Vokabel-Profi - Smart Version</title>
+    <style>
+        :root { --p: #4a90e2; --s: #28a745; --r: #ff9800; --f: #dc3545; --bg: #f0f4f8; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { max-width: 650px; width: 100%; background: white; padding: 30px; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); text-align: center; position: relative; }
+        #praise-display { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 42px; font-weight: bold; color: var(--s); opacity: 0; pointer-events: none; z-index: 100; text-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .animate-praise { animation: praisePop 1s ease-out forwards; }
+        @keyframes praisePop { 0% { opacity: 0; transform: translate(-50%, -20%) scale(0.5); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
+        textarea { width: 100%; height: 140px; margin-bottom: 15px; border: 2px solid #ddd; border-radius: 12px; padding: 12px; font-family: monospace; font-size: 14px; }
+        .card-viewport { perspective: 1500px; width: 100%; height: 320px; margin: 20px 0; }
+        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; cursor: pointer; }
+        .card-inner.show-back { transform: rotateY(120deg); }
+        .card-inner.show-context { transform: rotateY(240deg); }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 25px; border: 6px solid #eee; background: white; padding: 25px; box-sizing: border-box; }
+        .face-front { transform: rotateY(0deg); border-color: var(--p); }
+        .face-back { transform: rotateY(-120deg); border-color: var(--r); }
+        .face-context { transform: rotateY(-240deg); border-color: #9b59b6; }
+        .word-text { font-size: 34px; font-weight: bold; color: #111; }
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        button { padding: 18px 10px; border: none; border-radius: 15px; color: white; font-weight: bold; cursor: pointer; font-size: 16px; }
+        .btn-fail { background: var(--f); } .btn-repeat { background: var(--r); } .btn-super { background: var(--s); }
+        .btn-main { background: var(--p); width: 100%; margin-top: 10px; }
+        .btn-reset-global { background: #fff; color: var(--f); border: 2px solid var(--f); margin-top: 20px; padding: 10px; font-size: 14px; width: 100%; border-radius: 12px; }
+        .stats-row { display: flex; justify-content: space-around; margin-top: 25px; gap: 10px; }
+        .stat-card { flex: 1; padding: 10px; border-radius: 15px; background: white; border: 3px solid #eee; display: flex; flex-direction: column; align-items: center; }
+        .hidden { display: none !important; }
+        .summary-item { background: white; border: 2px solid #ddd; padding: 15px; border-radius: 15px; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="praise-display">Genial! 🌟</div>
+
+    <div id="setup-screen">
+        <h1>Vokabel-Trainer</h1>
+        <textarea id="vocab-input">las vistas; die Aussicht; Las vistas desde la montaña son increíbles.
+la cámara; der Fotoapparat; Llevaré mi cámara para hacer fotos.
+de fondo; im Hintergrund; Podemos ver la Alhambra de fondo.
+el té; der Tee; No me gusta el café, prefiero té.
+apetecer (algo a alguien); auf etw. Lust haben; ¿Te apetece ir al cine?
+la tetería; das Teehaus; Vamos a tomar un té a mi tetería favorita.
+el casco antiguo; die Altstadt; Hay muchos monumentos en el casco antiguo.
+aparcar (algo); (etw.) parken; ¡Aparca el coche y usa la bici!
+la manera; die Art; E manner, F la manière
+el/la migrante; der/die Migrant/in; E migrant
+el pasado; die Vergangenheit; En el pasado vivía más gente en el campo.
+el presente; die Gegenwart; E present, F le présent
+la pasión; die Leidenschaft; E passion, F la passion
+la fotografía; die Fotografie; A Vicente se le da bien la fotografía.
+esconder algo/a alguien; etw./jdn verstecken; Escondí el dinero debajo de la cama.
+el capítulo; das Kapitel; Este libro tiene veinte capítulos.
+a finales de + mes/año; Ende + Monat/Jahr; A finales de julio, me voy de vacaciones.
+el descubrimiento; die Entdeckung; descubrir
+los Reyes Católicos; die Katholischen Könige; Los Reyes Católicos dominaron España.
+el rey, la reina; der/die König/in; L rex, regina
+conquistar algo; etw. erobern; E to conquer
+menos; außer; Me gustan todas las frutas weniger la naranja.
+el océano; der Ozean; Colón cruzó el océano con tres barcos.
+el monstruo; das Monster; Los monstruos no existen.
+la Tierra; die Erde Planet; La Tierra es el planeta azul.
+plano/-a; flach; Ya nadie cree que la Tierra sea plana.
+el/la comerciante; der/die Händler/in; La comerciante vende productos en Europa.
+Génova; Genua; Piero es italiano, nació en Génova.
+redondo/-a; rund; El sol es redondo, como la Tierra.
+proponer algo; etw. vorschlagen; Voy a proponerte un plan. ¡Ojalá te guste!
+Asia; Asien; Asia es el continente más grande.
+navegar; navigieren, (mit einem Schiff) fahren; Colón navegó hacia el oeste.
+la tierra; hier: das Land; F la terre, L terra
+autorizar algo; etw. genehmigen; Los Reyes Católicos autorizaron el viaje.
+a principios de + mes/año; Anfang + Monat/Jahr; A principios de octubre, empiezo el curso.
+el/la marinero/-a; der/die Matrose/-in, Seefahrer/in; Miguel trabaja de marinero en un barco.
+desconocido/-a; unbekannt; En Europa, América era un lugar desconocido.
+estar hambriento/-a; hungrig sein; ¿Qué hay para comer? ¡Estoy hambrienta!
+finalmente; endlich; F finalement
+regresar a + lugar; zurückkehren nach/zu + Ort; Mañana, Carlos regresa de sus vacaciones.
+mostrar algo (o -> ue); etw. zeigen; Mónica me mostró el camino al centro.
+el/la conquistador/a; der/die Eroberer/in; conquistar
+mexicano/-a; mexikanisch; Cortés llegó a tierras mexicanas en 1519.
+el/la soldado; der/die Soldat/in; Necesitamos soldados para luchar.
+el reino; das Königreich; España todavía hoy es un reino.
+el lago; der See; En verano nadamos en el lago. F le lac
+el templo; der Tempel; Allí se pueden ver las ruinas del templo.
+el calendario; der Kalender; ¡Apunta mi cumpleaños en el calendario!
+hacer alianzas con alguien; Allianzen schmieden; España y Portugal hicieron alianzas.
+el pueblo; hier: das Volk; F le peuple, L populus
+enemigo/-a; feindlich, verfeindet; E enemy, F l'ennemi
+el/la azteca; der/die Azteke/-in; Unos 200 000 aztecas vivían in Tenochtitlan.
+el arma; die Waffe; La soldado sabe usar diferentes armas.
+por último; zuletzt; Por último, los reyes conquistaron Granada.
+la enfermedad; die Krankheit; Por suerte, la enfermedad no es grave.
+en vivo; live; Me gustaría ver a mi grupo favorito en vivo.
+el deseo; der Wunsch; ¿Tienes algún deseo por tu cumpleaños?
+ahora mismo; jetzt gerade; Jetzt gerade Carla no está. Llámala después.
+hacerse reality; Wirklichkeit werden; Mi deseo de viajar a París se hace realidad.
+la visita; der Besuch; E visit, F la visite
+virtual; virtuell; Hicimos una visita virtual por las ruinas.
+experimentar algo; hier: etw. erleben; La sociedad experimentó muchos cambios.
+la máquina del tiempo; die Zeitmaschine; Con una máquina del tiempo, viajaría a 1492.
+flotante; schwimmend; E floating, F flottant
+alrededor de algo; um etw. herum; Alrededor de la casa hay un jardín.
+la chinampa; auf Wasser angelegte Anbaufläche; La chinampa es una huerta flotante.
+la flor; die Blume; En el jardín hay flores muy bonitas.
+levantar algo/a alguien; etw./jdn heben; Felipe levantó la cabeza y miró al cielo.
+el sacerdote, la sacerdotisa; der/die Priester/in; Algunos sacerdotes no se pueden casar.
+adorar a algo/alguien; etw./jdn anbeten, verehren; Las personas adoraban a vielen Göttern.
+el/la dios/a; der Gott, die Göttin; F le dieu, la déesse
+la guerra; der Krieg; F la guerre
+la lluvia; der Regen; llover
+el nacimiento; die Geburt; nacer
+el comadrón / la comadrona; der Geburtshelfer / die Hebamme; ¡Ya viene el bebé, llamad a la comadrona!
+el parto; die Geburt, die Entbindung; La comadrona ayuda a la mujer en el parto.
+adulto/-a; erwachsen; Adj.
+el/la guerrero/-a; der/die Krieger/in; = el/la soldado
+tejer algo; etw. weben; El jersey fue tejido a mano.
+formar algo; etw. bilden, hier: etw. gründen; Mis amigos forman un grupo de música rock.
+a los ... años; mit ... Jahren; A los 12 años me fui a vivir a Caracas.
+hábil; fähig, geschickt; Álex es un chico muy hábil e inteligente.
+la Astronomía; die Astronomie; Estudiaré Astronomía, adoro las estrellas.
+el/la general; der/die General/in; La general y sus soldados tienen un plan.
+el/la gobernante; der/die Regierende; El pueblo apoya a sus gobernantes.
+el puesto; der (Markt-)Stand; Mi tío tiene un puesto de frutas.
+el trueque; der Tauschhandel; En el mercado era normal el trueque.
+cambiar algo por algo; etw. gegen etw. tauschen; Te cambio el vestido por la falda.
+el grano de cacao; die Kakaobohne; Hay que sacar el grano de cacao del fruto.
+la manta; die Decke; ¿Me das la manta? Tengo frío.
+el algodón; die Baumwolle; Mi camiseta es de algodón.
+la liebre; der Hase; En este monte viven muchas liebres.
+sencillo; einfach, schlicht; La camisa es muy sencilla, pero me gusta.
+el comedor; das Esszimmer; comer, la comida
+el dormitorio; das Schlafzimmer; En mi casa hay tres dormitorios.
+el baño de vapor; das Dampfbad; Algunos aztecas tenían un baño de vapor.
+el ritual; das Ritual; Tomar café cada mañana ya es mi ritual.
+el/la jugador/a; der/die Spieler/in; F le joueur, la joueuse
+la base; die Grundlage, die Basis; El grano de cacao es la base del chocolate.
+rellenar algo; etw. füllen; Voy a rellenar la tortilla con maíz.
+el caracol; die Schnecke; Cuando llueve, los caracoles suelen salir.
+la rana; der Frosch; En la selva hay ranas muy peligrosas.
+el saltamontes; die Heuschrecke; Los saltamontes sind insectos.
+estar invitado/-a; eingeladen (sein); Inés está invitada a la fiesta de Toni.
+el área metropolitana; die Metropolregion; El área metropolitana de Madrid es enorme.
+el/la taxista; der/die Taxifahrer/in; El taxista me llevó al hotel.
+quejarse de algo/alguien; sich über etw./jdn beschweren; Timo siempre se queja de todo.
+el tránsito; der Verkehr; Llegaremos tarde por culpa del tránsito.
+la hora pico; die Stoßzeit; En hora pico, el tránsito no es muy rápido.
+el embotellamiento; der Stau; = el atasco
+el argument; das Argument; Busco argumentos a favor y en contra.
+cuyo/-a; dessen, deren; Javier es el chico cuya madre es actriz.
+dentro de; innerhalb, in; Te llamaré dentro de una hora.
+la ciclovía; der Fahrradweg; Si vas en bicicleta, debes usar la ciclovía.
+lógico/-a; logisch;
+la distancia; die Entfernung; La distancia de aquí a casa son nueve km.
+estar contaminado/-a; verschmutzt sein; La ciudad está contaminada por el tránsito.
+el camión; der LKW, der Bus; El camión lleva la carne al supermercado.
+el humo; das Abgas; La industria produce mucho humo.
+el efecto; der Effekt, die Auswirkung; E effect, F l'effet m.
+el olor; der Geruch; Hay un mal olor en la cocina.
+el puesto ambulante de comida; der Imbisswagen; Comimos en un puesto ambulante de comida.
+la partida; die Partie, das Spiel; Ana ganó la partida de ajedrez.
+tener en cuenta algo; etw. berücksichtigen; No tuvimos en cuenta que va a llover.
+el/la campesino/-a; der Bauer, die Bäuerin; Los campesinos vienen al mercado a vender.
+el servicio básico; die Grundversorgung; Los pueblos necesitan más servicios básicos.
+el hospital; das Krankenhaus; E hospital, F l'hôpital m.
+estar convencido/-a de algo; von etw. überzeugt sein; Estoy convencido de que es verdad.
+la posibilidad; die Möglichkeit; E possibility, F la possibilité
+estar entusiasmado/-a (con algo); von etw. begeistert sein; Mara está entusiasmada con su trabajo.
+en la cual; hier: in der, in welcher; Es una aplicación en la cual hay eventos.
+anunciar algo; etw. ankündigen; Pronto van a anunciar al ganador.
+el mural; das Wandgemälde; La artista pintó su mural en la plaza.
+sentarse (e -> ie); sich setzen; Adolfo se sienta en la silla.
+observar algo / a alguien; etw./jdn beobachten; A Mateo le gusta observar las estrellas.
+la prisa; die Eile; Tengo prisa, no tengo mucho tiempo.
+tanto ... como; sowohl ... als auch; Tanto mamá como papá son vegetarianos.
+la secundaria; in Mexiko etwa: Sekundarstufe I; Lupe es alumna de secundaria.
+el trolebús; der Trolleybus, elektrischer Bus; Teo fue en trolebús a la plaza.
+hablando de; apropos; Hablando de Sonia, allí viene.
+el peligro; die Gefahr; Hay muchos peligros en un país en guerra.
+la conversación; das Gespräch; E conversation, F la conversation
+el/la rescatista; der/die Rettungssanitäter/in; Los rescatistas ayudan después del desastre.
+el terremoto; das Erdbeben; Un terremoto es un desastre natural.
+suave; hier: leicht, sanft; Por suerte, el terremoto fue muy suave.
+la catástrofe; die Katastrophe; = el desastre
+la solidaridad; die Solidarität;
+el escombro; die Trümmer; Por el terremoto, hay escombros en la ciudad.
+el/la herido/-a; der/die Verletzte; La médica atiende a los heridos.
+actuar; handeln; Ismael actuó de forma justa.
+esencial; wesentlich, essentiell; Es esencial poner atención en clase.
+diverso/-a; vielseitig, divers; = variado/-a
+el imperio; das Reich; El imperio inca tuvo muchos gobernantes.
+extenderse (i -> ie); sich erstrecken, sich ausbreiten; El imperio se extendió por los Andes.
+administrar algo; etw. verwalten; Los nobles administraban la ciudad.
+el/la inca; der/die Inka; Los incas también vivían en el actual Perú.
+la red de caminos; das Wegenetz; Había eine Netz von Wegen von ca. 30 000 km.
+conectar algo; etw. verbinden; E to connect, F connecter
+fundamental; fundamental, grundlegend;
+la comunicación; die Kommunikation; Internet es importante para la comunicación.
+el comercio; der Handel; F le commerce
+utilizar algo; etw. benutzen; = usar algo
+estar en buen/mal estado; in gutem/schlechtem Zustand sein; El camino está en buen estado.
+el puente (colgante); die (Hänge-)Brücke; Crucé un puente colgante sobre el río Napo.
+la cuerda; die Schnur, das Seil; F la corde
+el nudo; der Knoten; Esta cuerda tiene muchos nudos.
+peruano/-a; peruanisch; El ceviche es un plato peruano típico.
+en el primer plano; im Vordergrund; En el primer plano se ve el Templo Mayor.
+al fondo; im Hintergrund; Al fondo se ve la selva.
+¡Es una pasada!; Das ist der Wahnsinn!; La peli es genial. ¡Es una pasada!
+el centro; das Zentrum; En el centro hay varios supermercados.
+religioso/-a; religiös; Este templo fue un edificio religioso.
+la caminata; der (lange) Fußmarsch; caminar, el camino</textarea>
+        
+        <div style="text-align: left;">
+            <label><b>Abfrage-Modus:</b></label>
+            <select id="mode-select" style="width:100%; padding:12px; margin-bottom:15px; border-radius:12px;">
+                <option value="en-de">Spanisch -> Deutsch</option>
+                <option value="de-en">Deutsch -> Spanisch</option>
+                <option value="random">Zufällig gemischt 🎲</option>
+            </select>
+            <button class="btn-main" onclick="startLernen()">Lernen starten 🚀</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <span id="active-mode-label" style="font-weight:bold; color:var(--p);">Hauptrunde</span>
+            <span id="progress-info" style="color:#666;">1 / X</span>
+        </div>
+
+        <div class="card-viewport">
+            <div class="card-inner" id="card-inner" onclick="nextFace()">
+                <div class="card-face face-front">
+                    <div class="label" id="label-front">...</div>
+                    <div class="word-text" id="text-front">...</div>
+                </div>
+                <div class="card-face face-back">
+                    <div class="label" id="label-back">...</div>
+                    <div class="word-text" id="text-back">...</div>
+                </div>
+                <div class="card-face face-context">
+                    <div class="label">Beispiel & Kontext</div>
+                    <div class="context-text" id="text-context">...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-fail" onclick="classify(0)">Gar nicht 😡</button>
+            <button class="btn-repeat" onclick="classify(1)">Wiederholen 🤨</button>
+            <button class="btn-super" onclick="classify(2)">Super! 😍</button>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card"><b>😡</b><span id="s0">0</span></div>
+            <div class="stat-card"><b>🤨</b><span id="s1">0</span></div>
+            <div class="stat-card"><b>😍</b><span id="s2">0</span></div>
+        </div>
+        <button onclick="showSummary()" style="margin-top:20px; background:none; border:none; color:var(--p); font-weight:bold; cursor:pointer;">Zwischenstand & Boxen 📊</button>
+    </div>
+
+    <div id="summary-screen" class="hidden">
+        <h1>Zwischenstand</h1>
+        <button class="btn-main" id="resume-btn" onclick="resumeMain()" style="background:var(--s); margin-bottom:20px;">▶️ Zurück zur Hauptrunde</button>
+        <div id="summary-list"></div>
+        <button class="btn-reset-global" onclick="resetToSetup()">🗑️ Abbrechen & Setup</button>
+    </div>
+</div>
+
+<script>
+    let masterPool = []; // Der feste, gemischte Stapel (z.B. 120 Karten)
+    let masterIndex = 0; // Das Lesezeichen im festen Stapel
+    let boxes = [[], [], []];
+    
+    let currentPool = []; // Was gerade angezeigt wird
+    let currentIndex = 0; // Wo wir im aktuellen Pool sind
+    let isBoxTraining = false;
+
+    const praises = ["Genial! 🌟", "Spitze! 🔥", "Profi! 🚀", "Perfekt! 🧠", "Wunderbar! ✨"];
+
+    function startLernen() {
+        const input = document.getElementById('vocab-input').value;
+        const list = input.split('\n').filter(l => l.includes(';')).map(line => {
+            const p = line.split(';').map(s => s.trim());
+            return { en: p[0], de: p[1], ctx: p[2] || "Kein Beispiel" };
+        });
+
+        if(list.length === 0) return alert("Eingabe prüfen!");
+        
+        masterPool = [...list];
+        shuffle(masterPool);
+        masterIndex = 0;
+        boxes = [[], [], []];
+        isBoxTraining = false;
+        
+        loadSession(masterPool, masterIndex, "Hauptrunde");
+    }
+
+    function loadSession(pool, index, label) {
+        currentPool = pool;
+        currentIndex = index;
+        document.getElementById('active-mode-label').innerText = label;
+        showScreen('quiz-screen');
+        showCard();
+    }
+
+    function resumeMain() {
+        if(masterIndex >= masterPool.length) return alert("Hauptrunde beendet!");
+        isBoxTraining = false;
+        loadSession(masterPool, masterIndex, "Hauptrunde");
+    }
+
+    function startBoxTraining(idx) {
+        if(boxes[idx].length === 0) return alert("Box leer!");
+        isBoxTraining = true;
+        let boxCopy = [...boxes[idx]];
+        shuffle(boxCopy);
+        const labels = ["Box 1 Übung", "Box 2 Übung", "Box 3 Übung"];
+        loadSession(boxCopy, 0, labels[idx]);
+    }
+
+    function classify(targetBox) {
+        const item = currentPool[currentIndex];
+
+        // Lob-Animation bei Grün
+        if(targetBox === 2) {
+            const p = document.getElementById('praise-display');
+            p.innerText = praises[Math.floor(Math.random() * praises.length)];
+            p.classList.remove('animate-praise'); void p.offsetWidth; p.classList.add('animate-praise');
+        }
+
+        // In Boxen einsortieren
+        boxes.forEach(b => { const i = b.indexOf(item); if(i > -1) b.splice(i, 1); });
+        boxes[targetBox].push(item);
+
+        if(isBoxTraining) {
+            currentIndex++;
+            if(currentIndex < currentPool.length) {
+                setTimeout(showCard, 200);
+            } else {
+                alert("Box fertig! Zurück zur Hauptrunde.");
+                resumeMain();
+            }
+        } else {
+            masterIndex++; // Lesezeichen eins weiter
+            currentIndex = masterIndex;
+            if(masterIndex < masterPool.length) {
+                setTimeout(showCard, 200);
+            } else {
+                setTimeout(showSummary, 800);
+            }
+        }
+        updateStats();
+    }
+
+    function showCard() {
+        rotationState = 0;
+        const inner = document.getElementById('card-inner');
+        inner.style.transition = 'none'; inner.className = 'card-inner';
+        setTimeout(() => inner.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)', 10);
+
+        const data = currentPool[currentIndex];
+        const mode = document.getElementById('mode-select').value;
+        let sA = "en", sB = "de", lA = "Spanisch", lB = "Deutsch";
+        if(mode === 'de-en' || (mode === 'random' && Math.random() > 0.5)) { sA = "de"; sB = "en"; lA = "Deutsch"; lB = "Spanisch"; }
+
+        document.getElementById('text-front').innerText = data[sA];
+        document.getElementById('label-front').innerText = lA;
+        document.getElementById('text-back').innerText = data[sB];
+        document.getElementById('label-back').innerText = lB;
+        document.getElementById('text-context').innerText = data.ctx;
+        document.getElementById('progress-info').innerText = `${currentIndex + 1} / ${currentPool.length}`;
+    }
+
+    function showSummary() {
+        showScreen('summary-screen');
+        const list = document.getElementById('summary-list');
+        list.innerHTML = "";
+        const labels = ["Box 1 😡", "Box 2 🤨", "Box 3 😍"];
+        boxes.forEach((box, i) => {
+            const div = document.createElement('div');
+            div.className = 'summary-item';
+            div.innerHTML = `<span>${labels[i]}</span> <b>${box.length}</b>`;
+            div.onclick = () => startBoxTraining(i);
+            list.appendChild(div);
+        });
+        document.getElementById('resume-btn').innerText = masterIndex < masterPool.length 
+            ? `▶️ Zurück zur Hauptrunde (${masterPool.length - masterIndex} offen)` 
+            : "✅ Hauptrunde beendet";
+    }
+
+    function nextFace() {
+        rotationState = (rotationState + 1) % 3;
+        const inner = document.getElementById('card-inner');
+        inner.className = 'card-inner';
+        if(rotationState === 1) inner.classList.add('show-back');
+        if(rotationState === 2) inner.classList.add('show-context');
+    }
+
+    function updateStats() {
+        document.getElementById('s0').innerText = boxes[0].length;
+        document.getElementById('s1').innerText = boxes[1].length;
+        document.getElementById('s2').innerText = boxes[2].length;
+    }
+
+    function resetToSetup() { if(confirm("Abbrechen?")) location.reload(); }
+    function showScreen(id) {
+        ['setup-screen', 'quiz-screen', 'summary-screen'].forEach(s => document.getElementById(s).classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+    function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
+</script>
+</body>
+</html>
